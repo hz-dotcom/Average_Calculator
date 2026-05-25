@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Average Score Calculator</title>
+
+<style>
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        background: #f2f2f7;
+        margin: 0;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .container {
+        max-width: 420px;
+        margin: auto;
+        background: white;
+        border-radius: 28px;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+        font-size: 28px;
+        font-weight: 700;
+        color: #000;
+        margin-bottom: 20px;
+    }
+
+    .subject {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f9f9fb;
+        padding: 12px 15px;
+        margin: 10px 0;
+        border-radius: 16px;
+    }
+
+    label {
+        font-size: 16px;
+        color: #111;
+    }
+
+    input[type="number"] {
+        width: 75px;
+        border: none;
+        background: white;
+        border-radius: 12px;
+        padding: 10px;
+        font-size: 15px;
+        text-align: center;
+        box-shadow: inset 0 0 0 1px #ddd;
+    }
+
+    input[type="checkbox"] {
+        transform: scale(1.2);
+        margin-right: 8px;
+        accent-color: #007aff;
+    }
+
+    button {
+        width: 100%;
+        margin-top: 20px;
+        padding: 15px;
+        border: none;
+        border-radius: 16px;
+        background: #007aff;
+        color: white;
+        font-size: 17px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: #0062cc;
+    }
+
+    #result {
+        margin-top: 25px;
+        background: #f9f9fb;
+        padding: 18px;
+        border-radius: 18px;
+        font-size: 18px;
+        font-weight: 600;
+        color: #111;
+        line-height: 1.8;
+        text-align: left;
+    }
+
+    hr {
+        border: none;
+        border-top: 1px solid #ccc;
+        margin: 15px 0;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Average Score</h1>
+
+    <div id="subjects"></div>
+
+    <button onclick="calculateAverage()">
+        Calculate
+    </button>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+
+const subjects = {
+    BC: 8,
+    BM: 7,
+    BI: 6,
+    AM: 6,
+    MM: 5,
+    PHY: 5,
+    KIM: 5,
+    SK: 5,
+    SEJ: 4,
+    PM: 4,
+    PJPK: 2
+};
+
+const container = document.getElementById("subjects");
+
+for (let subject in subjects) {
+
+    container.innerHTML += `
+        <div class="subject">
+
+            <label>
+                <input type="checkbox"
+                       id="${subject}_check"
+                       checked>
+
+                ${subject} (${subjects[subject]} Period)
+            </label>
+
+            <input type="number"
+                   id="${subject}"
+                   min="0"
+                   max="100"
+                   placeholder="0-100">
+
+        </div>
+    `;
+}
+
+function getGrade(score) {
+
+    if (score >= 90) {
+        return "A+";
+    }
+    else if (score >= 80) {
+        return "A";
+    }
+    else if (score >= 70) {
+        return "A-";
+    }
+    else if (score >= 65) {
+        return "B+";
+    }
+    else if (score >= 60) {
+        return "B";
+    }
+    else if (score >= 55) {
+        return "C+";
+    }
+    else if (score >= 50) {
+        return "C";
+    }
+    else {
+        return "FAIL";
+    }
+}
+
+function calculateAverage() {
+
+    let totalWeightedScore = 0;
+    let totalPeriod = 0;
+
+    let analysis = "";
+
+    for (let subject in subjects) {
+
+        let included =
+            document.getElementById(subject + "_check").checked;
+
+        if (included) {
+
+            let score =
+                parseFloat(document.getElementById(subject).value) || 0;
+
+            let grade = getGrade(score);
+
+            totalWeightedScore +=
+                score * subjects[subject];
+
+            totalPeriod +=
+                subjects[subject];
+
+            analysis += `
+                ${subject}: ${score}
+                (${grade}) <br>
+            `;
+        }
+    }
+
+    if (totalPeriod === 0) {
+
+        document.getElementById("result").innerHTML =
+            "Please select at least 1 subject";
+
+        return;
+    }
+
+    let average =
+        totalWeightedScore / totalPeriod;
+
+    let overallGrade =
+        getGrade(average);
+
+    document.getElementById("result").innerHTML = `
+
+        <strong>Subject Analysis</strong>
+        <br><br>
+
+        ${analysis}
+
+        <hr>
+
+        Average Score:
+        ${average.toFixed(2)} <br>
+
+        Total Period Used:
+        ${totalPeriod} <br>
+
+        Overall Grade:
+        ${overallGrade}
+
+    `;
+}
+
+</script>
+
+</body>
+</html>
